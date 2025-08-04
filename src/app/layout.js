@@ -7,8 +7,8 @@ import AnimatedWrapper from "@/components/MotionWrapper/MotionWrapper";
 import ClientLayout from "@/components/ClientLayout/ClientLayout";
 
 export const metadata = {
-  title: "Dashboard",
-  description: "Dashboard Created By Baher Osama",
+  title: "Jobify",
+  description: "Jobify Created By Baher Osama",
 };
 
 export default function RootLayout({ children }) {

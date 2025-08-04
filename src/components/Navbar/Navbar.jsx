@@ -1,160 +1,333 @@
 "use client";
+
 import Link from "next/link";
-import { useState } from "react";
-import styles from './Navbar.module.css';
-import { usePathname } from "next/navigation";
-import { FaBars } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import styles from "./Navbar.module.css";
+import { usePathname, useRouter } from "next/navigation";
+import { FaBars, FaTimes } from "react-icons/fa";
+import { FiSun, FiMoon } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
-import { logout } from "@/redux/slices/authSlice";
 import { toast } from "react-toastify";
-import DashboardDrawer from "./DashboardDrawer";
+import { toggleTheme } from "@/redux/slices/themeSlice";
+import { logout as handleLogoutAction } from "@/redux/slices/authSlice";
+import { lightTheme, darkTheme } from "../../../theme";
 
 export default function Navbar() {
-    const [isOpen, setIsOpen] = useState(false);
-    const handleClose = () => setIsOpen(false);
     const pathname = usePathname();
-    const { user } = useSelector((state) => state.auth)
+    const router = useRouter();
+    const [isOpen, setIsOpen] = useState(false);
     const dispatch = useDispatch();
 
+    const { user } = useSelector((state) => state.auth);
+    const { mode } = useSelector((state) => state.theme);
+    const isDarkMode = mode === "dark";
+    const theme = isDarkMode ? darkTheme : lightTheme;
+
+    const [selectedRole, setSelectedRole] = useState("job-seeker");
+
+    useEffect(() => {
+        const storedRole = localStorage.getItem("selectedRole");
+        if (storedRole) setSelectedRole(storedRole);
+        else if (user?.role) setSelectedRole(user.role);
+    }, [user]);
+
+    const handleRoleChange = (role) => {
+        setSelectedRole(role);
+        localStorage.setItem("selectedRole", role);
+        router.push(role === "admin" ? "/admin/dashboard" : "/jobs");
+    };
+
+    const handleToggleTheme = () => dispatch(toggleTheme());
+
     const handleLogout = () => {
-        try {
-            const success = dispatch(logout());
-            if (success) {
-                toast.success("Logged Out successful!", {
-                    autoClose: 500,
-                    pauseOnHover: false,
-                    closeOnClick: true,
-                    draggable: false,
-                });
-            }
-        }
-        catch (error) {
-            console.log(error)
+        const success = dispatch(handleLogoutAction());
+        if (success) {
+            toast.success("Logged Out successfully!", {
+                autoClose: 500,
+                pauseOnHover: false,
+                closeOnClick: true,
+                draggable: false,
+            });
         }
     };
+
+    const linkClass = (path) =>
+        `relative font-medium pb-1 ${styles.navLink} ${pathname === path ? styles.active : ""}`;
+
+    const centerLinks =
+        selectedRole === "admin"
+            ? [
+                { path: "/admin/dashboard", label: "Dashboard" },
+                { path: "/admin/applicants", label: "Applicants" },
+                { path: "/admin/manage-jobs", label: "Manage Jobs" },
+                { path: "/admin/users", label: "Users" },
+            ]
+            : [
+                { path: "/jobs", label: "Search Jobs" },
+                { path: "/applications", label: "My Applications" },
+            ];
 
     return (
         <div className="relative">
             <nav
+                className="fixed top-0 left-0 right-0 z-50 h-14 shadow-md md:px-28 px-6"
                 style={{
-                    background: `${user ? "linear-gradient(135deg, #0a5dc1ff 0%, #0f61c6ff 50%, #0db596ff 100%)" : 'white'}`
+                    background: theme.palette.background.paper,
+                    color: theme.palette.text.primary,
                 }}
-                className="fixed top-0 left-0 right-0 z-45 h-14 shadow-lg " >
-                <div className={`mx-auto ${user ? "w-[98%]" : "w-[85%]"} `}>
-                    <div className="flex justify-between items-center h-14 relative">
+            >
+                <div className="mx-auto px-4 md:px-8 h-full">
+                    <div className="flex justify-between items-center h-full relative">
+                        {/* Logo */}
+                        <div className="flex items-center">
+                            <Link href={user ? "/jobs" : "/onboarding"}>
+                                <img src="/logo.png" alt="Logo" className="w-10 mr-2" />
+                            </Link>
+                            <Link
+                                href={user ? "/jobs" : "/onboarding"}
+                                className="text-xl font-bold"
+                                style={{ color: theme.palette.text.primary }}
+                            >
+                                Jobify
+                            </Link>
+                        </div>
 
-                        {/* Not Signed In */}
-                        {!user &&
-                            <>
-                                {/* Left - Logo +Name */}
-                                <div className="flex items-center">
-                                    <Link href="/onboarding">
-                                        <img
-                                            src="/logo.png"
-                                            alt="Logo"
-                                            className="w-8 mr-2"
-                                        />
-                                    </Link>
-                                    <Link href="/onboarding" className="text-xl font-bold">
-                                        Dashboard
-                                    </Link>
-                                </div>
-
-                                {/* Center - Home link */}
-                                <div className="hidden md:flex  absolute left-1/2 transform -translate-x-1/2">
+                        {/* Center Links (Desktop) */}
+                        <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 space-x-6 text-sm font-medium">
+                            {!user ? (
+                                <Link
+                                    href="/onboarding"
+                                    className={linkClass("/onboarding")}
+                                    style={{ color: theme.palette.text.primary }}
+                                >
+                                    Home
+                                </Link>
+                            ) : (
+                                centerLinks.map(({ path, label }) => (
                                     <Link
-                                        href="/onboarding"
-                                        className={`text-lg font-medium ${styles.navLink} ${pathname === '/onboarding' ? styles.active : ''} `}
+                                        key={path}
+                                        href={path}
+                                        className={linkClass(path)}
+                                        style={{ color: theme.palette.text.primary }}
                                     >
-                                        Home
+                                        {label}
                                     </Link>
-                                </div>
+                                ))
+                            )}
+                        </div>
 
-                                {/* Right - Desktop Links */}
-                                <div className="hidden md:flex space-x-8">
-                                    <Link href="/login" className={`relative font-medium pb-1 ${styles.navLink} ${pathname === '/login' ? styles.active : ""} `}>
+                        {/* Right Side */}
+                        <div className="flex items-center gap-3 md:gap-4">
+                            <button
+                                onClick={handleToggleTheme}
+                                className="text-xl"
+                                style={{ color: theme.palette.text.primary }}
+                            >
+                                {isDarkMode ? <FiSun /> : <FiMoon />}
+                            </button>
+
+                            {!user ? (
+                                <div className="hidden md:flex items-center gap-3">
+                                    <Link
+                                        href="/login"
+                                        className={linkClass("/login")}
+                                        style={{ color: theme.palette.text.primary }}
+                                    >
                                         Login
                                     </Link>
-                                    <Link href="/register" className={`relative font-medium pb-1 ${styles.navLink} ${pathname === '/register' ? styles.active : ""} `}>
+                                    <Link
+                                        href="/register"
+                                        className={linkClass("/register")}
+                                        style={{ color: theme.palette.text.primary }}
+                                    >
                                         Register
                                     </Link>
                                 </div>
-
-                                {/* Hamburger (Mobile) */}
-                                <div className="md:hidden">
-                                    <button className="cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-                                        <FaBars className="text-[22px]" />
-                                    </button>
-                                </div>
-
-                                {/* Mobile Drawer */}
-                                <div
-                                    className={`fixed top-0 right-0 h-full w -1/2 bg-white shadow-lg  transition-transform duration-300 z-30
-                            ${isOpen ? 'translate-x-0' : 'translate-x-full'} md:hidden p-6`}
-                                >
-                                    <div className="flex flex-col items-center space-y-6 ">
-                                        <Link
-                                            href="/"
-                                            onClick={handleClose}
-                                            className={`relative pb-1 font-medium ${styles.navLink} ${pathname === '/' ? styles.active : ""} `}
+                            ) : (
+                                <div className="hidden md:flex items-center gap-4">
+                                    <div className="flex items-center space-x-2 text-sm">
+                                        <span style={{ color: theme.palette.text.secondary }}>Role:</span>
+                                        <button
+                                            onClick={() => handleRoleChange("job-seeker")}
+                                            style={{
+                                                background:
+                                                    selectedRole === "job-seeker" ? theme.palette.primary.main : "transparent",
+                                                color:
+                                                    selectedRole === "job-seeker"
+                                                        ? "#fff"
+                                                        : theme.palette.text.secondary,
+                                                fontWeight: selectedRole === "job-seeker" ? "600" : "normal",
+                                                padding: "2px 8px",
+                                                borderRadius: "6px",
+                                            }}
                                         >
-                                            Home
-                                        </Link>
-                                        <Link
-                                            href="/login"
-                                            onClick={handleClose}
-                                            className={`relative pb-1 font-medium ${styles.navLink} ${pathname === '/login' ? styles.active : ""} `}
+                                            Job Seeker
+                                        </button>
+                                        <span>|</span>
+                                        <button
+                                            onClick={() => handleRoleChange("admin")}
+                                            style={{
+                                                background:
+                                                    selectedRole === "admin" ? theme.palette.primary.main : "transparent",
+                                                color:
+                                                    selectedRole === "admin"
+                                                        ? "#fff"
+                                                        : theme.palette.text.secondary,
+                                                fontWeight: selectedRole === "admin" ? "600" : "normal",
+                                                padding: "2px 8px",
+                                                borderRadius: "6px",
+                                            }}
                                         >
-                                            Login
-                                        </Link>
-                                        <Link
-                                            href="/register"
-                                            onClick={handleClose}
-                                            className={`relative pb-1 font-medium ${styles.navLink} ${pathname === '/register' ? styles.active : ""} `}
-                                        >
-                                            Register
-                                        </Link>
+                                            Admin
+                                        </button>
                                     </div>
-                                </div>
-                            </>
-                        }
-                        {/* Signed In  */}
-                        {
-                            user &&
-                            <>
-                                {/* Left - Sidebar Toggle */}
-                                <div className="flex items-center gap-4 text-white">
-                                    <button className="cursor-pointer" onClick={() => setIsOpen(!isOpen)}>
-                                        <FaBars className="text-[22px]" />
+                                    <button
+                                        onClick={handleLogout}
+                                        style={{
+                                            background: "#dc2626", // red-600
+                                            color: "#fff",
+                                            padding: "4px 16px",
+                                            borderRadius: "6px",
+                                            fontWeight: 600,
+                                        }}
+                                    >
+                                        Logout
                                     </button>
                                 </div>
+                            )}
 
-                                {/* Center - Home link */}
-                                <div className="hidden md:flex  absolute left-1/2 transform -translate-x-3">
-                                    <Link
-                                        href="/home"
-                                        className={`text-xl text-white font-medium `}
-                                    >
-                                        Dashboard
-                                    </Link>
-                                </div>
-
-                                {/* Right - Logout */}
+                            {/* Hamburger (Mobile Only) */}
+                            <div className="md:hidden">
                                 <button
-                                    onClick={handleLogout}
-                                    className="text-sm cursor-pointer font-semibold bg-white text-blue-700 px-4 py-1 rounded hover:bg-white/90 transition"
+                                    onClick={() => setIsOpen(!isOpen)}
+                                    style={{ color: theme.palette.text.primary }}
                                 >
-                                    Logout
+                                    {isOpen ? <FaTimes /> : <FaBars className="text-lg" />}
                                 </button>
-                            </>
-                        }
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </nav >
 
-            {/* Sidebar Drawer */}
-            {user && <DashboardDrawer isOpen={isOpen} setIsOpen={setIsOpen} />}
+                {/* Mobile Drawer */}
+                <div
+                    className={`fixed top-0 right-0 h-full w-[70%] sm:w-[50%] shadow-lg transition-transform duration-300 z-[60] p-6 ${isOpen ? "translate-x-0" : "translate-x-full"
+                        } md:hidden`}
+                    style={{
+                        background: theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                    }}
+                >
+                    <div className="flex flex-col items-center text-center space-y-6 w-full">
+                                                {!user ? (
+                        <>
+                            <Link
+                                href="/onboarding"
+                                onClick={() => setIsOpen(false)}
+                                className={linkClass("/onboarding")}
+                                style={{ color: theme.palette.text.primary }}
+                            >
+                                Home
+                            </Link>
+                            <Link
+                                href="/login"
+                                onClick={() => setIsOpen(false)}
+                                className={linkClass("/login")}
+                                style={{ color: theme.palette.text.primary }}
+                            >
+                                Login
+                            </Link>
+                            <Link
+                                href="/register"
+                                onClick={() => setIsOpen(false)}
+                                className={linkClass("/register")}
+                                style={{ color: theme.palette.text.primary }}
+                            >
+                                Register
+                            </Link>
+                        </>
+                    ) : (
+                        <>
+                            {centerLinks.map(({ path, label }) => (
+                                <Link
+                                    key={path}
+                                    href={path}
+                                    onClick={() => setIsOpen(false)}
+                                    className={linkClass(path)}
+                                    style={{ color: theme.palette.text.primary }}
+                                >
+                                    {label}
+                                </Link>
+                            ))}
+
+                            <div className="flex items-center gap-2 text-sm">
+                                <span style={{ color: theme.palette.text.secondary }}>Role:</span>
+                                <button
+                                    onClick={() => {
+                                        handleRoleChange("job-seeker");
+                                        setIsOpen(false);
+                                    }}
+                                    style={{
+                                        background:
+                                            selectedRole === "job-seeker"
+                                                ? theme.palette.primary.main
+                                                : "transparent",
+                                        color:
+                                            selectedRole === "job-seeker"
+                                                ? "#fff"
+                                                : theme.palette.text.secondary,
+                                        fontWeight: selectedRole === "job-seeker" ? "600" : "normal",
+                                        padding: "2px 8px",
+                                        borderRadius: "6px",
+                                    }}
+                                >
+                                    Job Seeker
+                                </button>
+                                <span>|</span>
+                                <button
+                                    onClick={() => {
+                                        handleRoleChange("admin");
+                                        setIsOpen(false);
+                                    }}
+                                    style={{
+                                        background:
+                                            selectedRole === "admin"
+                                                ? theme.palette.primary.main
+                                                : "transparent",
+                                        color:
+                                            selectedRole === "admin"
+                                                ? "#fff"
+                                                : theme.palette.text.secondary,
+                                        fontWeight: selectedRole === "admin" ? "600" : "normal",
+                                        padding: "2px 8px",
+                                        borderRadius: "6px",
+                                    }}
+                                >
+                                    Admin
+                                </button>
+                            </div>
+
+                            <button
+                                onClick={() => {
+                                    handleLogout();
+                                    setIsOpen(false);
+                                }}
+                                style={{
+                                    background: "#dc2626", // red-600
+                                    color: "#fff",
+                                    padding: "4px 16px",
+                                    borderRadius: "6px",
+                                    fontWeight: 600,
+                                    marginTop: "8px",
+                                }}
+                            >
+                                Logout
+                            </button>
+                        </>
+                    )}
+                    </div>
+                </div>
+            </nav>
         </div>
-
     );
 }

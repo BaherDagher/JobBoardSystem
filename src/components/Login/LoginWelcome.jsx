@@ -1,15 +1,18 @@
 import React from 'react';
+import { useSelector } from "react-redux";
+import { lightTheme, darkTheme } from '../../../theme';
 
 const LoginWelcome = () => {
+    const { mode } = useSelector((state) => state.theme);
+    const theme = mode === "dark" ? darkTheme : lightTheme;
     return (
         <div
             style={{
-                background:
-                    "linear-gradient(135deg, #0a5dc1ff 0%, #0f61c6ff 50%, #0db596ff 100%)",
+                background: theme.palette.background.gradient,
             }}
             className="flex-1 flex flex-col justify-center items-center text-white px-12 py-4 md:py-0 text-center ">
             <h2 className="text-4xl md:text-7xl font-bold mb-3">
-                Insights That
+                Opportunities That
             </h2>
             <h2
                 style={{
@@ -20,13 +23,13 @@ const LoginWelcome = () => {
                     display: "inline-block",
                 }}
                 className="text-4xl md:text-7xl font-bold mb-6 ">
-                Empower You
+                Move You Forward
             </h2>
             <p className="mb-1 max-w-xl text-xl text-white/80">
-                Welcome back to your dashboard control center
+                Welcome to your job search dashboard
             </p>
             <p className="max-w-xl text-xl text-white/80">
-                Visualize key metrics and streamline your workflow efficiently
+                Browse listings, apply to positions, and manage your applications effortlessly
             </p>
         </div>
     );

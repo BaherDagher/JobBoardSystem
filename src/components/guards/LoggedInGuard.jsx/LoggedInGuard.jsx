@@ -18,7 +18,7 @@ const LoggedInGuard = ({ children }) => {
 
     useEffect(() => {
         if (user && isAppReady) {
-            router.replace("/home");
+            router.replace("/jobs");
         }
     }, [user, isAppReady, router]);
 

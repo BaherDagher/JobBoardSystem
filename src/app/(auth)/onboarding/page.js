@@ -2,10 +2,13 @@
 import Head from "next/head";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { lightTheme, darkTheme } from "../../../../theme";
 
 export default function OnboardingPage() {
   const router = useRouter();
-
+  const { mode } = useSelector((state) => state.theme);
+  const theme = mode === "dark" ? darkTheme : lightTheme;
   return (
     <>
       <Head>
@@ -14,8 +17,7 @@ export default function OnboardingPage() {
       <section
         className="flex flex-1 items-center w-full justify-center text-white px-6 "
         style={{
-          background:
-            "linear-gradient(135deg, #0a5dc1ff 0%, #0f61c6ff 50%, #0db596ff 100%)",
+          background: theme.palette.background.gradient,
         }}
       >
         <div className="container mx-auto flex flex-col md:flex-row items-center gap-12 px-8 md:px-24">
@@ -34,11 +36,12 @@ export default function OnboardingPage() {
               }}
               className="text-4xl md:text-7xl font-bold mb-10 -mt-2"
             >
-              Dashboard
+              Job Board System
             </h1>
             <p className="text-white/80 text-base md:text-xl max-w-2xl pr-2 mx-auto md:mx-0 mb-10">
-              Manage data, visualize metrics, and streamline operations with
-              ease. Start your dashboard experience now.
+              Discover and apply for your next opportunity with ease. Browse job
+              listings, view detailed roles, and track your applications—all in
+              one secure platform built for job seekers.
             </p>
 
             <div className="flex flex-col md:flex-row gap-4 justify-center space-x-6">

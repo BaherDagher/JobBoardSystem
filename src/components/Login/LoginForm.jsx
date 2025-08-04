@@ -10,13 +10,15 @@ import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import { clearAuthError, login, setShowForgotPassword, signInWithGoogle } from "@/redux/slices/authSlice";
 import ForgetPasswordForm from "./ForgetPasswordForm";
+import { lightTheme, darkTheme } from '../../../theme';
 
 const LoginForm = () => {
     const router = useRouter();
     const dispatch = useDispatch();
     const { user, isLoading, isGoogleLoading, error, showForgotPassword } = useSelector((state) => state.auth)
     const [showPassword, setShowPassword] = useState(false);
-
+    const { mode } = useSelector((state) => state.theme);
+    const theme = mode === "dark" ? darkTheme : lightTheme;
 
     const formik = useFormik({
         initialValues: {
@@ -48,7 +50,7 @@ const LoginForm = () => {
             await dispatch(signInWithGoogle());
             if (user) {
                 toast.success("Signed in with Google!", {
-                    onClose: () => router.push("/home"),
+                    onClose: () => router.push("/jobs"),
                     autoClose: 500,
                     pauseOnHover: false,
                     closeOnClick: true,
@@ -60,6 +62,8 @@ const LoginForm = () => {
             toast.error("Google sign-in failed");
         }
     };
+
+
 
 
     useEffect(() => {
@@ -79,9 +83,10 @@ const LoginForm = () => {
 
     return (
         <div
+            style={{ background: theme.palette.background.default }}
             className="flex-1 flex flex-col justify-center items-center py-4 md:py-0 px-8 md:px-0">
             <div
-                style={{ boxShadow: '0 0 10px rgba(0,0,0,0.25)' }}
+                style={{ boxShadow: '0 0 10px rgba(0,0,0,0.25)', background: theme.palette.background.paper, color: theme.palette.text.primary }}
                 className="w-full flex justify-center items-center py-8 px-12 rounded-lg max-w-md mx-auto">
                 <div className="w-full">
                     <h1
@@ -92,8 +97,8 @@ const LoginForm = () => {
                             display: 'block'
                         }}
                         className="text-3xl font-bold mb-3 text-center">Login</h1>
-                    <p className="text-gray-700 mb-6 text-center">
-                        Access your budget dashboard and manage finances
+                    <p className=" mb-6 text-center">
+                        Sign in to explore new job opportunities.
                     </p>
 
                     {error && (
@@ -198,7 +203,7 @@ const LoginForm = () => {
                         <div className="my-6 border-t border-gray-300"></div>
 
                         {/* Register Link */}
-                        <p className="text-center text-gray-700 ">
+                        <p className="text-center">
                             Don’t have an account?{" "}
                             <button
                                 type="button"

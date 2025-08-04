@@ -10,12 +10,15 @@ import { FaSpinner } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { toast } from "react-toastify";
+import { lightTheme, darkTheme } from '../../../theme';
 
 const RegisterForm = () => {
     const dispatch = useDispatch();
     const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [showRePassword, setShowRePassword] = useState(false);
+    const { mode } = useSelector((state) => state.theme);
+    const theme = mode === "dark" ? darkTheme : lightTheme;
 
     const { isLoading, isGoogleLoading, error, user } = useSelector(
         (state) => state.auth
@@ -50,7 +53,7 @@ const RegisterForm = () => {
                     closeOnClick: true,
                     draggable: false,
                 });
-                router.push("/home");
+                router.push("/jobs");
             }
             catch (error) {
                 console.log(error)
@@ -63,7 +66,7 @@ const RegisterForm = () => {
             await dispatch(signInWithGoogle());
             if (user) {
                 toast.success("Signed in with Google!", {
-                    onClose: () => router.push("/home"),
+                    onClose: () => router.push("/jobs"),
                     autoClose: 500,
                     pauseOnHover: false,
                     closeOnClick: true,
@@ -83,10 +86,12 @@ const RegisterForm = () => {
 
     return (
         <div
+            style={{ background: theme.palette.background.default }}
+
             className="flex-1 flex flex-col justify-center items-center py-4 md:py-0 px-8 md:px-0"
         >
             <div
-                style={{ boxShadow: "0 0 10px rgba(0,0,0,0.25)" }}
+                style={{ boxShadow: '0 0 10px rgba(0,0,0,0.25)', background: theme.palette.background.paper, color: theme.palette.text.primary }}
                 className="w-full flex flex-col justify-center items-center py-8 px-12 rounded-lg max-w-md mx-auto"
             >
                 <h1
@@ -100,8 +105,8 @@ const RegisterForm = () => {
                 >
                     Register
                 </h1>
-                <p className="text-gray-700 mb-6 text-center">
-                    Create your account to manage budgets easily
+                <p className=" mb-6 text-center">
+                    Create your account to explore jobs and apply with ease
                 </p>
 
                 {error && (
@@ -243,7 +248,7 @@ const RegisterForm = () => {
                     </button>
                 </form>
 
-                <p className="mt-6 text-center text-gray-700 text-sm">
+                <p className="mt-6 text-center  text-sm">
                     Already have an account?{" "}
                     <button
                         onClick={() => router.push("/login")}

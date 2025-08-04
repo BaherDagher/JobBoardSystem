@@ -1,10 +1,24 @@
-# 🧩 Admin Dashboard - Next.js
+# 🧩 Jobify - Modern Job Board System
 
-A responsive and modern admin dashboard built with **Next.js**, **Redux Toolkit**, **Recharts**, **Tailwind CSS**,  **Formik**,  **Yup**, **Framer Motion** and **Firebase**. The dashboard includes user authentication, a dynamic data table with pagination and filtering, and interactive charts. Designed with mobile-first responsiveness in mind.
+A responsive and modern Job Board System built with **Next.js**, **Redux Toolkit**, **Tailwind CSS**,  **Formik**,  **Yup**, **Framer Motion** and **Firebase**.
+It supports full authentication, role-based access (Admin & Job Seeker), job posting management, applicant tracking, and user insights—all built with scalability and mobile-first responsiveness in mind.
 
 ---
 
 ## 🚀 Features
+
+- 👤 **Job Seekers**
+  - Register and Login.
+  - View List of Available Jobs.
+  - View Job Details
+  - Submit Job Application (resume text and cover letter)
+  - View a List of Previously Submitted Applications
+
+- 🛠️ **Admin**
+  - Dashboard with List of All Job Postings
+  - Ability to Add, Update, Delete jobs
+  - View List of All Job Seekers
+  - View Submitted Applications for Each Job
 
 - 🔐 **Authentication (Firebase)**
   - Email/Password Registration & Login
@@ -12,16 +26,13 @@ A responsive and modern admin dashboard built with **Next.js**, **Redux Toolkit*
   - 🔁 Forgot Password (Reset via Email with validation + email existence check)
   - Form validation powered by **Formik** and **Yup** for all forms
 
-- 📊 **Dashboard**
-  - Dynamic **charts** built with **Recharts**
-  - Data table with sorting, filtering, pagination (`react-data-table-component`)
-
 - 🧠 **State Management**
   - Global state using **Redux Toolkit**
 
 - 💅 **UI & Styling**
   - Built entirely with **Tailwind CSS**
   - Fully responsive design
+  - Lucide React for clean and lightweight icons
   
 - 💅 **Animation**
   - Built with **Framer Motion**
@@ -37,8 +48,6 @@ A responsive and modern admin dashboard built with **Next.js**, **Redux Toolkit*
 - **Auth/DB**: Firebase (Auth + Firestore)
 - **State**: Redux Toolkit
 - **Validation**: Formik + Yup
-- **Charts**: Recharts
-- **Table**: react-data-table-component
 - **Animation**: Framer Motion
 
 ---
@@ -69,8 +78,8 @@ dashboard/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/BaherDagher/Dashboard
-cd Dashboard
+git clone https://github.com/BaherDagher/JobBoardSystem
+cd JobBoardSystem
 ```
 
 ### 2. Install Dependencies
@@ -95,18 +104,16 @@ npm install
                                         storageBucket: "your_project.appspot.com",
                                         messagingSenderId: "your_sender_id",
                                         appId: "your_app_id",
-                                        measurementId: "your_measurement_id"
                                     };
 
 4.	Create a .env.local file in the root directory of your project and paste your credentials like this: 
 
     •	NEXT_PUBLIC_FIREBASE_API_KEY=your_api_key
-	•	NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+	  •	NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
     •   NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
     •   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
     •   NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
     •   NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id 
-    •   NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement
 
     !!! NOTE: Ensure the environment variables are correctly named as shown. These values are exposed to the browser, so prefix them with NEXT_PUBLIC_ !!!
 
@@ -133,7 +140,6 @@ This dashboard was built with scalability and maintainability in mind:
 	•	Authentication is handled through Firebase using both email/password and Google providers.
 	•	Form Validation is centralized with Yup + Formik for consistency across login, register and forget password.
 	•	Redux Toolkit is used to globally manage user and data state.
-	•	Charts are implemented with Recharts to visualize dummy analytics.
 	•	UI is made modular with Tailwind for a clean, responsive, and professional design.
 
 

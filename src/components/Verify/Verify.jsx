@@ -18,7 +18,7 @@ const Verify = () => {
                 if (user && user.emailVerified) {
                     toast.success("Email verified!");
                     dispatch(clearPendingEmail());
-                    router.push("/home");
+                    router.push("/jobs");
                 }
             });
         }, 3000);
